@@ -59,16 +59,16 @@ const RetentionChart = () => {
   return (
     <div
       ref={chartRef}
-      className="w-full bg-[#111111]/80 border border-white/5 p-6 rounded-2xl relative overflow-hidden backdrop-blur-md"
+      className="w-full bg-[#111111]/80 border border-white/5 p-5 md:p-8 rounded-2xl relative overflow-hidden backdrop-blur-md"
     >
       {/* Background visual grain */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.02] bg-white/10" />
 
       {/* Header HUD info */}
-      <div className="flex justify-between items-start mb-6 font-mono text-[9px] uppercase tracking-widest text-white/40">
+      <div className="flex justify-between items-start mb-4 md:mb-6 font-mono text-[10px] md:text-xs uppercase tracking-widest text-white/40">
         <div>
           <span className="text-[#cbf902] font-bold">// VSL_Retention_Model</span>
-          <p className="text-[7px] text-white/20 mt-1">Data: Average of 100k+ runs</p>
+          <p className="text-[8px] text-white/20 mt-1">Data: Average of 100k+ runs</p>
         </div>
         <div className="text-right">
           <span>Target: 65%+ Retention</span>
@@ -76,7 +76,7 @@ const RetentionChart = () => {
       </div>
 
       {/* Chart Canvas */}
-      <div className="relative aspect-[2/1] w-full">
+      <div className="relative aspect-[3/2] w-full">
         <svg
           viewBox="0 0 500 250"
           className="w-full h-full overflow-visible"
@@ -124,16 +124,16 @@ const RetentionChart = () => {
       </div>
 
       {/* Legend Block */}
-      <div className="flex gap-6 mt-4 border-t border-white/5 pt-4">
+      <div className="flex flex-wrap gap-4 sm:gap-6 mt-4 md:mt-6 border-t border-white/5 pt-4">
         <div className="flex items-center gap-2">
           <div className="w-3 h-0.5 bg-[#cbf902]" />
-          <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-white/90">
+          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-white/90">
             Optimized Strategy (65% watch)
           </span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-3 h-0.5 bg-white/20" />
-          <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-wider text-white/40">
+          <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-wider text-white/40">
             Standard VSL (20% watch)
           </span>
         </div>

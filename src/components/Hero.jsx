@@ -118,12 +118,12 @@ const Hero = () => {
 
       <div className="flex-1 gap-8 flex flex-col justify-center relative z-10 max-w-full">
         {/* 2. Main Typography Block */}
-        <div className="relative mb-12 sm:mb-20 lg:mb-48 w-full">
+        <div className="relative mb-4 sm:mb-6 lg:mb-8 w-full [container-type:inline-size]">
           <h1 className="hero-name-block opacity-0 flex flex-col gap-2 font-[1000] tracking-[-0.06em] uppercase whitespace-nowrap leading-[0.8]">
             <div className="overflow-hidden text-[clamp(2rem,8vw,12rem)] md:text-[clamp(4rem,12vw,12rem)]">
               {wrapChars("SUJAL")}
             </div>
-            <div className="text-[#cbf902] italic text-[clamp(1.9rem,8vw,19rem)] md:text-[clamp(3.2rem,9vw,10.5rem)] leading-[0.7] mt-[-0.05em] md:mt-[-0.1em]">
+            <div className="overflow-hidden text-[#cbf902] italic text-[clamp(1.9rem,8vw,19rem)] md:text-[clamp(3.2rem,9.7cqw,10.5rem)] leading-[0.7] mt-[-0.05em] md:mt-[-0.1em]">
               {wrapChars("CHITRAKAR")}
             </div>
             <span className="sr-only">
@@ -142,7 +142,7 @@ const Hero = () => {
         </div>
 
         {/* 3. Narrative Block */}
-        <div className="hero-content-block w-full max-w-7xl mt-12 sm:mt-20 md:mt-48 lg:mt-64">
+        <div className="hero-content-block w-full max-w-7xl">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-12 ">
             <div className="flex-1 border-l-4 sm:border-l-10 border-[#cbf902] pl-6 md:pl-12 py-1">
               <p className="text-sm md:text-xl lg:text-[1.8rem] font-bold leading-[1.2] tracking-tight text-white/95 uppercase max-w-2xl ">

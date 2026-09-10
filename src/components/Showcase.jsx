@@ -151,9 +151,11 @@ const Showcase = () => {
 
         {/* Timeline */}
         <div className="relative">
-          {/* Vertical rail — centered on the node circles (w-10 = 40px, so
-              the rail sits at their midpoint, 20px in from the row edge) */}
-          <div className="absolute left-5 top-2 bottom-2 w-px bg-white/10 hidden sm:block">
+          {/* Vertical rail — centered on the node circles (w-8/w-10, so
+              the rail sits at their midpoint, in from the row edge).
+              Visible on mobile too so progress through the stages is
+              always shown while scrolling, not just on wider screens. */}
+          <div className="absolute left-4 sm:left-5 top-2 bottom-2 w-px bg-white/10 block">
             <div className="stage-rail-fill absolute inset-0 bg-[#cbf902] origin-top scale-y-0" />
           </div>
 
@@ -161,10 +163,10 @@ const Showcase = () => {
             {stages.map((stage, i) => (
               <div
                 key={stage.id}
-                className={`stage-row relative sm:pl-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center`}
+                className={`stage-row relative pl-12 sm:pl-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center`}
               >
                 {/* Node on rail */}
-                <div className="hidden sm:flex absolute left-0 top-1 w-10 h-10 rounded-full border border-white/15 bg-[#0a0a0a] items-center justify-center font-mono text-[10px] text-[#cbf902] z-10">
+                <div className="flex absolute left-0 top-1 w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-white/15 bg-[#0a0a0a] items-center justify-center font-mono text-[9px] sm:text-[10px] text-[#cbf902] z-10">
                   {stage.id}
                 </div>
 
@@ -206,7 +208,7 @@ const Showcase = () => {
                     src={stage.image}
                     alt={stage.title}
                     loading="lazy"
-                    className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <div className="absolute bottom-3 left-3 font-mono text-[8px] uppercase tracking-[0.3em] text-white/60">
