@@ -1,23 +1,9 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { anatomy } from "../content";
 import AdCard from "./AdCard";
-import { Container, Reveal, Section, SectionHead, cx } from "./ui";
-
-const DESKTOP = "(min-width: 1024px)";
+import { Container, DESKTOP, Reveal, Section, SectionHead, cx, useMediaQuery } from "./ui";
 
 const pad = (n) => String(n).padStart(2, "0");
-
-function useMediaQuery(query) {
-  const subscribe = useCallback(
-    (onChange) => {
-      const mq = window.matchMedia(query);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    [query],
-  );
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
-}
 
 function Marker({ n, part, active, onSelect }) {
   const fromLeft = part.spot.x < 50;
@@ -51,9 +37,9 @@ function Marker({ n, part, active, onSelect }) {
 function AdStage({ active, onSelect }) {
   return (
     <div className="panel p-2">
-      <div className="relative overflow-hidden rounded-[0.9rem] border border-white/[0.06] bg-black/50 px-12 py-10 sm:px-20 lg:px-12 lg:py-12">
+      <div className="relative overflow-hidden rounded-[0.9rem] border border-white/[0.06] bg-black/50 px-12 py-4 sm:px-20 sm:py-6 lg:px-12 lg:py-12">
         <div className="grid-fade pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto w-[clamp(180px,50vw,240px)] lg:w-[min(320px,calc((100svh-15rem)*0.5625))]">
+        <div className="relative mx-auto w-[clamp(108px,min(30vw,calc((100svh-24rem)*0.5625)),170px)] lg:w-[min(320px,calc((100svh-15rem)*0.5625))]">
           <AdCard variant="headline" label="Example ad, marked with its five decisions" {...anatomy.example} />
           {anatomy.parts.map((part, i) => (
             <Marker key={part.id} n={i + 1} part={part} active={active === i} onSelect={() => onSelect(i)} />
@@ -78,8 +64,8 @@ function PartRow({ part, index, active, onSelect, rowRef }) {
         onPointerMove={onPointerMove}
         aria-expanded={active}
         className={cx(
-          "grid w-full grid-cols-[3rem_minmax(0,1fr)] gap-x-5 py-8 text-left transition-opacity duration-500 ease-out-soft sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-8 lg:py-12",
-          active ? "opacity-100" : "opacity-45 hover:opacity-70",
+          "grid w-full grid-cols-[3rem_minmax(0,1fr)] gap-x-5 py-7 text-left transition-opacity duration-500 ease-out-soft sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-x-8 lg:py-12",
+          active ? "opacity-100" : "opacity-55 hover:opacity-70 lg:opacity-45",
         )}
       >
         <span
@@ -120,23 +106,24 @@ function Dissection() {
   const desktop = useMediaQuery(DESKTOP);
   const rows = useRef([]);
 
+  // The row crossing a band in the viewport becomes active. On mobile the
+  // ad sticks to the top of the screen, so the band sits lower, under it.
   useEffect(() => {
-    if (!desktop) return;
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(Number(entry.target.dataset.index));
         });
       },
-      { rootMargin: "-45% 0px -45% 0px" },
+      { rootMargin: desktop ? "-45% 0px -45% 0px" : "-60% 0px -30% 0px" },
     );
     rows.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
   }, [desktop]);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-      <Reveal className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-14">
+      <Reveal className="sticky top-[5rem] z-20 self-start rounded-[1.25rem] bg-night sm:top-24 lg:top-28 lg:col-span-5 lg:bg-transparent">
         <AdStage active={active} onSelect={setActive} />
       </Reveal>
       <ol className="border-t border-white/10 lg:col-span-7">

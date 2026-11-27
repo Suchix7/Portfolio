@@ -67,7 +67,7 @@ export default function Faq() {
         <SectionHead index="07" label="FAQ" title={faq.title} />
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <Reveal as="aside" className="lg:col-span-4">
+          <Reveal as="aside" className="order-last lg:order-none lg:col-span-4">
             <div className="lg:sticky lg:top-28">
               <p className="display text-[1.75rem] sm:text-[2rem]">Something else?</p>
               <p className="mt-3 max-w-xs text-[0.9375rem] leading-relaxed text-white/60">{site.email}</p>

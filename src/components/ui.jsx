@@ -1,11 +1,26 @@
 /* eslint-disable react-refresh/only-export-components */
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 // Shared building blocks. Every section uses these so spacing, type and
 // motion stay identical across the page.
 
 export const cx = (...parts) => parts.filter(Boolean).join(" ");
+
+export const DESKTOP = "(min-width: 1024px)";
+
+/** Live result of a CSS media query (false during prerender). */
+export function useMediaQuery(query) {
+  const subscribe = useCallback(
+    (onChange) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+}
 
 /** True once the element has scrolled into view (fires once). */
 export function useInView({ threshold = 0.12, rootMargin = "0px 0px -6% 0px" } = {}) {

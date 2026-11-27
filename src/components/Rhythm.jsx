@@ -1,24 +1,53 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { about, site } from "../content";
-import { cx, useInView } from "./ui";
+import { DESKTOP, cx, useInView, useMediaQuery } from "./ui";
 
 const STEP_MS = 3200;
 
 // The About card: instead of a portrait, it shows what working together
 // actually looks like, week by week. It plays through on its own once in
-// view; hovering, focusing or clicking a step takes over.
+// view; hovering, focusing or clicking a step takes over. On touch screens
+// the steps follow the scroll instead, so the card moves as you read it.
 export default function Rhythm() {
   const [ref, inView] = useInView({ threshold: 0.3 });
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const steps = about.rhythm.steps;
+  const desktop = useMediaQuery(DESKTOP);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    if (!inView || paused) return;
+    if (desktop) return;
+    const list = listRef.current;
+    if (!list) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      // Step through the list while its top travels from 80% to 30% of the screen.
+      const progress = (vh * 0.8 - list.getBoundingClientRect().top) / (vh * 0.5);
+      const clamped = Math.min(Math.max(progress, 0), 0.999);
+      setActive(Math.floor(clamped * steps.length));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [desktop, steps.length]);
+
+  useEffect(() => {
+    if (!desktop || !inView || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => setActive((i) => (i + 1) % steps.length), STEP_MS);
     return () => clearInterval(timer);
-  }, [inView, paused, steps.length]);
+  }, [desktop, inView, paused, steps.length]);
 
   return (
     <article
@@ -51,7 +80,7 @@ export default function Rhythm() {
 
       <p className="label mt-7">{about.rhythm.title}</p>
 
-      <ol className="relative mt-5 flex-1">
+      <ol ref={listRef} className="relative mt-5 flex-1">
         {/* Rail, with a lime fill that runs down to the active step. */}
         <span className="absolute bottom-3 left-[0.4375rem] top-3 w-px bg-white/12" aria-hidden="true">
           <span
