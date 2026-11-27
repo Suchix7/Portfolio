@@ -3,10 +3,10 @@ import { TrendingUp } from "lucide-react";
 import { hero, site } from "../content";
 import AdCard from "./AdCard";
 import { Button, Container, CountUp, Eyebrow, SplitWords, cx } from "./ui";
-import { FINE_POINTER, MOTION_OK, Magnetic, gsap, useGSAP } from "./motion";
+import { FINE_POINTER, INTRO_MS, MOTION_OK, Magnetic, gsap, useGSAP } from "./motion";
 
-// Everything in the hero waits for the opening curtain to lift.
-const AFTER_INTRO = 1150;
+// Everything in the hero waits for the opening loader to lift.
+const AFTER_INTRO = INTRO_MS;
 const rise = (ms) => ({ "--rise-delay": `${AFTER_INTRO + ms}ms` });
 
 /** Floating metric tag pinned to the creative deck. */

@@ -65,6 +65,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
@@ -166,19 +167,262 @@
     transform: scaleX(1);
   }
 
-  /* Opening curtain. */
+  /* Opening loader: a feed of ads that one ad stops (sequenced in <Intro>).
+     Seven columns are centred and always wider than the screen, so the feed
+     fills any viewport, from a small phone in landscape to an ultrawide. */
   .intro {
     position: fixed;
     inset: 0;
     z-index: 80;
-    display: grid;
-    place-items: center;
+    overflow: hidden;
     background: var(--color-night);
-    animation: intro-out 0.85s cubic-bezier(0.76, 0, 0.24, 1) 0.95s forwards;
   }
-  .intro-bar {
+  .intro-stage {
+    --pad: clamp(1rem, 3.5vw, 2.25rem);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+      max(var(--pad), env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left));
+  }
+  .intro-feed {
+    --gap: clamp(8px, 1.1vw, 16px);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    gap: var(--gap);
+    will-change: transform;
+  }
+  .intro-col {
+    position: relative;
+    flex: none;
+    width: max(6.5rem, 15vw);
+  }
+  .intro-col:nth-child(4) {
+    z-index: 2;
+  }
+  .intro-strip {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    will-change: transform;
+  }
+  /* Darkens the top and bottom so the labels stay readable over the feed. */
+  .intro-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, var(--color-night) 0, rgb(13 13 13 / 0.9) min(4.5rem, 18%), transparent min(11rem, 34%)),
+      linear-gradient(0deg, var(--color-night) 0, rgb(13 13 13 / 0.92) min(5.5rem, 24%), transparent min(14rem, 50%));
+  }
+  /* Viewfinder brackets, the size of one ad, fixed mid-screen. */
+  .intro-focus {
+    --corner: clamp(10px, 1.3vw, 20px);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(6.5rem, 15vw);
+    aspect-ratio: 4 / 5;
+    translate: -50% -50%;
+    color: rgb(255 255 255 / 0.7);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .intro-focus i {
+    position: absolute;
+    width: 16%;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+  }
+  .intro-focus i:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: var(--corner);
+  }
+  .intro-focus i:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: var(--corner);
+  }
+  .intro-focus i:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom-left-radius: var(--corner);
+  }
+  .intro-focus i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: var(--corner);
+  }
+
+  /* One ad in the feed: a wireframe drawn with two pseudo-elements. */
+  .feed-tile {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: clamp(10px, 1.3vw, 20px);
+    background: rgb(255 255 255 / 0.045);
+  }
+  .feed-tile::before,
+  .feed-tile::after {
+    content: "";
+    position: absolute;
+  }
+  /* Image on top, two lines of copy. */
+  .feed-0::before {
+    inset: 8% 8% 36%;
+    border-radius: 8cqw;
+    background: rgb(255 255 255 / 0.07);
+  }
+  .feed-0::after {
+    inset: 72% 8% 9%;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) 0 0 / 100% 30% no-repeat,
+      linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.1)) 0 100% / 62% 30% no-repeat;
+  }
+  /* Video: play button and a caption bar. */
+  .feed-1::before {
+    top: 32%;
+    left: 50%;
+    width: 26cqw;
+    height: 26cqw;
+    translate: -50% 0;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 50%;
+  }
+  .feed-1::after {
+    inset: 80% 14% 10%;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.12);
+  }
+  /* Us vs. them: two halves. */
+  .feed-2::before {
+    inset: 8% 52% 8% 8%;
+    border-radius: 7cqw;
+    background: rgb(255 255 255 / 0.08);
+  }
+  .feed-2::after {
+    inset: 8% 8% 8% 52%;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 7cqw;
+  }
+  /* Headline static: stacked lines of big type and a button. */
+  .feed-3::before {
+    inset: 14% 10% 44%;
+    background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.18) 0 16%, transparent 16% 28%);
+  }
+  .feed-3::after {
+    inset: 74% 46% 12% 10%;
+    border-radius: 99px;
+    background: rgb(203 249 2 / 0.3);
+  }
+
+  /* The ad that stops the scroll. */
+  .feed-win {
+    z-index: 2;
+    will-change: transform;
+  }
+  .feed-win::before {
+    inset: 8% 8% 36%;
+    border-radius: 8cqw;
+    background: rgb(255 255 255 / 0.07);
+  }
+  .feed-win.is-winner::before {
+    display: none;
+  }
+  .feed-win-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 9cqw;
+    color: #000;
+    opacity: 0;
+  }
+  .feed-win-label {
+    display: block;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: max(9px, 7cqw);
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(0 0 0 / 0.7);
+  }
+  .feed-win-figure {
+    font-size: 38cqw;
+    margin-bottom: 4cqw;
+  }
+  .feed-win-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 4cqw;
+    padding: 3.2cqw 0;
+    border-top: 1px solid rgb(0 0 0 / 0.2);
+    font-family: var(--font-mono);
+    font-size: max(8px, 7cqw);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .feed-ring {
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--color-acid);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-progress {
+    transform: scaleX(0);
     transform-origin: left;
-    animation: intro-bar 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  .intro-counter {
+    font-size: clamp(3.25rem, min(17vw, 24vh), 10rem);
+    line-height: 0.8;
+  }
+  .intro-percent {
+    font-size: 0.4em;
+    color: var(--color-acid);
+    margin-left: 0.08em;
+  }
+  /* The lime that grows out of the winning ad, then lifts off the page. */
+  .intro-flood {
+    position: absolute;
+    inset: 0;
+    background: var(--color-acid);
+    color: #000;
+    clip-path: inset(50%);
+    will-change: clip-path, transform;
+  }
+  .intro-flood-inner {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.6rem, 2.4vh, 1.25rem);
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .intro-name {
+    font-size: clamp(2.5rem, min(11vw, 22vh), 8.5rem);
   }
 
   /* Stacking case studies: only where a whole card fits on screen. */
@@ -263,19 +507,6 @@
   }
   to {
     transform: none;
-  }
-}
-@keyframes intro-out {
-  to {
-    transform: translateY(-100%);
-  }
-}
-@keyframes intro-bar {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 @keyframes marquee {
