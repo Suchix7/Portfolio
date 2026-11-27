@@ -1,335 +1,348 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { CardStack } from "./motion";
+import { Fragment, useId } from "react";
+import { work } from "../content";
+import AdCard from "./AdCard";
+import { Button, Chip, Container, CountUp, Reveal, Section, SectionHead, cx, useInView } from "./ui";
 
-gsap.registerPlugin(ScrollTrigger);
+const ANGLES = ["Pain", "Curiosity", "Proof", "Mechanism", "Identity", "Objection"];
 
-const projects = [
-  {
-    id: 1,
-    title: "META SCALER",
-    category: "2x Spend Scale",
-    niche: "SaaS / Analytics Dashboard",
-    challenge: "CPA rose 40% past $3k/day spend",
-    angle: "Mechanism-led hook + social proof pillar",
-    result: "ROAS 4.1x",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1600&auto=format&fit=crop",
-    url: "#",
-  },
-  {
-    id: 2,
-    title: "VSL ARCHITECT",
-    category: "High-Ticket Funnel",
-    niche: "Coaching / High-Ticket Offer",
-    challenge: "Cold traffic dropping off before the offer",
-    angle: "Hook → Retain → Reward VSL spine",
-    result: "Hold Rate 34%",
-    image: "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?q=80&w=1600&auto=format&fit=crop",
-    url: "#",
-  },
-  {
-    id: 3,
-    title: "HOOK SYSTEM",
-    category: "Dynamic Matrix",
-    niche: "DTC Supplements",
-    challenge: "Creative fatigue every 9-11 days",
-    angle: "6-angle hook matrix, isolated variable tests",
-    result: "Hook Rate 38%",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1600&auto=format&fit=crop",
-    url: "#",
-  },
-  {
-    id: 4,
-    title: "RETENTION LAB",
-    category: "VSL Editing Style",
-    niche: "DTC Footwear / Apparel",
-    challenge: "Standard edits held under 20% watch time",
-    angle: "Pattern-interrupt cutdowns, caption pacing",
-    result: "65% Retention",
-    image: "https://images.unsplash.com/photo-1626379616459-b2ce1d9decbc?q=80&w=1600&auto=format&fit=crop",
-    url: "#",
-  },
+// One row per hook. 0 = tested, 1 = promising, 2 = the winner.
+const MATRIX = [
+  [0, 1, 0, 0, 1, 0],
+  [1, 0, 2, 1, 0, 0],
+  [0, 0, 1, 0, 0, 1],
+  [0, 1, 0, 0, 0, 0],
 ];
 
-// The strategy behind the mockup — shown as a compact brief so each
-// case study reads as a real diagnosis, not just a styled screenshot.
-const StrategyBreakdown = ({ project }) => (
-  <div className="border-t border-white/5 bg-[#0d0d0d] px-4 py-4 sm:px-6 sm:py-5">
-    <div className="flex items-center justify-between mb-3">
-      <span className="font-mono text-[7px] sm:text-[8px] uppercase tracking-[0.3em] text-white/25">
-        Client_Niche
-      </span>
-      <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.15em] text-white/60">
-        {project.niche}
-      </span>
-    </div>
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-      <div className="border-l border-white/10 pl-3">
-        <span className="block font-mono text-[7px] uppercase tracking-[0.25em] text-white/25 mb-1">
-          Challenge
-        </span>
-        <span className="block text-[11px] sm:text-xs text-white/70 leading-snug">
-          {project.challenge}
-        </span>
-      </div>
-      <div className="border-l border-white/10 pl-3">
-        <span className="block font-mono text-[7px] uppercase tracking-[0.25em] text-white/25 mb-1">
-          Strategic Angle
-        </span>
-        <span className="block text-[11px] sm:text-xs text-white/70 leading-snug">
-          {project.angle}
-        </span>
-      </div>
-      <div className="border-l border-[#cbf902]/40 pl-3">
-        <span className="block font-mono text-[7px] uppercase tracking-[0.25em] text-[#cbf902]/60 mb-1">
-          Result
-        </span>
-        <span className="block text-[11px] sm:text-xs text-[#cbf902] font-bold leading-snug">
-          {project.result}
-        </span>
-      </div>
-    </div>
-  </div>
-);
+const CELL_TONE = [
+  "bg-white/[0.05] ring-1 ring-inset ring-white/[0.04]",
+  "bg-white/[0.17]",
+  "bg-acid shadow-[0_0_28px_rgb(203_249_2/0.45)]",
+];
 
-const Work = () => {
-  const sectionRef = useRef(null);
-  const containerRef = useRef(null);
-  const bgTextRef = useRef(null);
-  const progressRef = useRef(null);
+// Retention curves as [seconds, % still watching].
+const BEFORE = [[0, 100], [2, 70], [5, 44], [9, 29], [14, 21], [20, 16], [30, 12], [45, 9], [60, 7]];
+const AFTER = [[0, 100], [2, 93], [5, 86], [9, 80], [14, 76], [20, 73], [30, 70], [45, 67], [60, 65]];
+const CHART_W = 300;
+const CHART_H = 180;
+const X_TICKS = ["0s", "15s", "30s", "45s", "60s"];
+const Y_TICKS = [100, 50, 0];
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // 1. Horizontal Pinning
-      const pin = gsap.to(containerRef.current, {
-        x: () => -(containerRef.current.scrollWidth - window.innerWidth),
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          pin: true,
-          scrub: 1,
-          start: "top top",
-          end: () => `+=${window.innerHeight * 3}`,
-          invalidateOnRefresh: true,
-        }
-      });
+const toPoint = ([t, v]) => [(t / 60) * CHART_W, (1 - v / 100) * CHART_H];
 
-      // 2. Background Parallax
-      gsap.to(bgTextRef.current, {
-        x: -400,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          containerAnimation: pin,
-          scrub: true,
-        }
-      });
+/** Catmull-Rom spline through the points, as cubic Bezier segments. */
+function smoothPath(data) {
+  const pts = data.map(toPoint);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const [p1, p2] = [pts[i], pts[i + 1]];
+    const p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1},${c2},${p2}`;
+  }
+  return d;
+}
 
-      // 3. Progress Bar
-      gsap.to(progressRef.current, {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          containerAnimation: pin,
-          scrub: true,
-        }
-      });
+const beforePath = smoothPath(BEFORE);
+const afterPath = smoothPath(AFTER);
+const afterArea = `${afterPath} L${CHART_W},${CHART_H} L0,${CHART_H} Z`;
+const afterEnd = toPoint(AFTER.at(-1));
 
-      // 4. Image Parallax Reveal
-      projects.forEach((_, i) => {
-        gsap.fromTo(`.work-img-${i}`,
-          { scale: 1.4 },
-          {
-            scale: 1,
-            scrollTrigger: {
-              trigger: `.work-card-${i}`,
-              containerAnimation: pin,
-              scrub: true,
-              start: "left right",
-              end: "center center"
-            }
-          }
-        );
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
+/** "38%" or "4.1x" counts up; anything without a number renders as is. */
+function ResultFigure({ value, className }) {
+  const match = /^([^\d]*)([\d.]+)(.*)$/.exec(value);
+  if (!match) return <span className={className}>{value}</span>;
+  const [, prefix, number, suffix] = match;
   return (
-    <section id="work" ref={sectionRef} className="relative bg-[#0a0a0a] overflow-hidden">
+    <span className={className}>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        <CountUp
+          to={parseFloat(number)}
+          prefix={prefix}
+          suffix={suffix}
+          decimals={number.split(".")[1]?.length ?? 0}
+        />
+      </span>
+    </span>
+  );
+}
 
-      {/* --- NEW TITLE ADDED HERE --- */}
-      <div className="absolute top-6 left-4 sm:top-8 sm:left-6 md:top-12 md:left-12 lg:left-20 z-50 pointer-events-none">
-        <h2 className="text-white text-2xl sm:text-5xl md:text-6xl font-[1000] uppercase tracking-tighter leading-none">
-          Campaigns<span className="text-[#cbf902]">.</span>
-        </h2>
-        <div className="flex items-center gap-4 mt-3">
-          <div className="w-8 h-[1px] bg-[#cbf902]/50" />
-          <p className="text-white/40 font-mono text-[8px] md:text-[10px] tracking-[0.4em] uppercase">
-            Creative Case Studies
-          </p>
-        </div>
+function Stage({ title, children }) {
+  return (
+    <div className="flex h-full flex-col rounded-[1rem] border border-white/[0.06] bg-black/40 p-5 sm:p-8">
+      <p className="label mb-6 sm:mb-8">{title}</p>
+      <div className="flex flex-1 items-center">{children}</div>
+    </div>
+  );
+}
+
+function HookMatrix({ result }) {
+  return (
+    <div
+      role="img"
+      aria-label={`Hook matrix: ${ANGLES.length} angles by ${MATRIX.length} hooks. The winning cell reached a ${result.value} hook rate.`}
+      className="grid grid-cols-[1.75rem_repeat(6,minmax(0,1fr))] gap-1 sm:gap-1.5"
+    >
+      <span />
+      {ANGLES.map((angle) => (
+        <span key={angle} className="flex h-[5.75rem] items-end justify-center pb-2">
+          <span className="label rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">{angle}</span>
+        </span>
+      ))}
+      {MATRIX.map((row, r) => (
+        <Fragment key={r}>
+          <span className="label self-center">H{r + 1}</span>
+          {row.map((tone, c) => (
+            <span key={c} className={cx("relative h-8 rounded-md sm:h-10 lg:h-14", CELL_TONE[tone])}>
+              {tone === 2 && (
+                <span className="absolute bottom-[calc(100%+10px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-acid px-2.5 py-1 font-mono text-[11px] font-medium text-black shadow-[0_8px_24px_rgb(0_0_0/0.5)]">
+                  {result.value} hook rate
+                  <span className="absolute left-1/2 top-full size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-acid" />
+                </span>
+              )}
+            </span>
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+function MatrixVisual({ item }) {
+  return (
+    <Stage title="Angle by hook test">
+      <div className="min-w-0 flex-1">
+        <HookMatrix result={item.result} />
       </div>
-      {/* ---------------------------- */}
+      <AdCard
+        variant="notes"
+        label="The winning hook, briefed as a notes-style ad"
+        className="relative z-10 -ml-3 w-[27%] max-w-[150px] shrink-0 translate-y-4 rotate-[5deg] self-end sm:-ml-5"
+      />
+    </Stage>
+  );
+}
 
-      <div
-        ref={bgTextRef}
-        className="absolute top-1/2 left-40 -translate-y-1/2 text-[35vw] font-black text-white/[0.015] uppercase pointer-events-none select-none z-0 whitespace-nowrap"
-      >
-        SCALE ROAS HOOK VSL SCALE
-      </div>
-
-      <div
-        className="flex h-screen items-center relative z-10"
-        ref={containerRef}
-        style={{ width: `${projects.length * 100}vw` }}
-      >
-        {projects.map((project, i) => (
-          <div
-            key={project.id}
-            className={`work-card-${i} w-screen shrink-0 px-6 md:px-32 flex flex-col items-center justify-center relative`}
+function RetentionChart({ result }) {
+  const [ref, inView] = useInView({ threshold: 0.35 });
+  const gradientId = useId();
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label={`Retention over 60 seconds. The original edit falls under 20%; the new cut holds at ${result.value}.`}
+      className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2"
+    >
+      <div className="relative">
+        {Y_TICKS.map((tick) => (
+          <span
+            key={tick}
+            className="label absolute right-0 -translate-y-1/2"
+            style={{ top: `${100 - tick}%` }}
           >
-            {project.id % 2 === 1 ? (
-              /* META AD POST MOCKUP */
-              <div className="relative w-full max-w-4xl border border-white/5 bg-[#111] rounded-2xl overflow-hidden flex flex-col group mt-12 md:mt-0 shadow-2xl">
-                {/* Mockup Header */}
-                <div className="flex justify-between items-center p-4 border-b border-white/5 bg-[#141414] font-mono text-[9px] uppercase tracking-wider text-white/50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-[#cbf902] text-black font-black flex items-center justify-center text-[10px] italic">
-                      S
-                    </div>
-                    <div>
-                      <span className="block font-bold text-white tracking-wide">Sujal_Chitrakar // Strategist</span>
-                      <span className="block text-[7px] text-white/30 lowercase mt-0.5">Sponsored • Meta_Feed</span>
-                    </div>
-                  </div>
-                  <div className="text-[14px] text-white/40 leading-none">•••</div>
-                </div>
-                
-                {/* Main image container */}
-                <div className="relative w-full aspect-[16/9] max-h-[46vh] overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className={`work-img-${i} absolute inset-0 w-full h-full object-cover transition-all duration-1000 grayscale-0 md:grayscale md:group-hover:grayscale-0 md:group-hover:scale-105`}
-                  />
-                  <div className="absolute inset-0 bg-black/20 md:bg-black/50 md:group-hover:bg-transparent transition-colors duration-700" />
-                  
-                  {/* Dynamic Title overlay on top of image */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
-                    <div className="overflow-hidden mb-2">
-                      <span className="block text-[#cbf902] font-mono uppercase tracking-[0.6em] text-[8px] sm:text-[10px]">
-                        {project.category}
-                      </span>
-                    </div>
-                    <div className="overflow-hidden w-full px-2">
-                      <h3 className="text-white text-[clamp(1.5rem,4.5vw,4rem)] md:text-[clamp(2.5rem,6vw,6rem)] font-black uppercase tracking-tighter break-words">
-                        {project.title}
-                      </h3>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Mockup Footer */}
-                <div className="flex justify-between items-center p-4 bg-[#141414] border-t border-white/5 font-mono text-[9px]">
-                  <div className="space-y-0.5">
-                    <span className="block text-white/20 uppercase tracking-widest text-[7px]">Meta_Campaign</span>
-                    <span className="block text-white/80 font-bold text-[10px]">{project.category}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-white/40 hidden sm:block tracking-widest text-[8px]">{project.result}</span>
-                    <div className="border border-[#cbf902]/30 px-4 py-2 bg-[#cbf902]/5 hover:bg-[#cbf902] hover:text-black transition-all duration-300 font-bold text-white text-[9px] uppercase tracking-widest rounded-sm">
-                      Learn_More
-                    </div>
-                  </div>
-                </div>
-
-                <StrategyBreakdown project={project} />
-              </div>
-            ) : (
-              /* VSL VIDEO PLAYER MOCKUP */
-              <div className="relative w-full max-w-4xl border border-white/5 bg-[#111] rounded-2xl overflow-hidden flex flex-col group mt-12 md:mt-0 shadow-2xl">
-                {/* Mockup Header */}
-                <div className="flex justify-between items-center p-3 border-b border-white/5 bg-[#141414] font-mono text-[8px] uppercase tracking-wider">
-                  <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
-                    <span className="text-white/60 font-bold">LIVE // VSL_Script_Stream</span>
-                  </div>
-                  <div className="text-white/20">Speed: 1.0X</div>
-                </div>
-                
-                {/* Main image container */}
-                <div className="relative w-full aspect-[16/9] max-h-[46vh] overflow-hidden bg-black">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className={`work-img-${i} absolute inset-0 w-full h-full object-cover transition-all duration-1000 grayscale-0 md:grayscale md:group-hover:grayscale-0 md:group-hover:scale-105`}
-                  />
-                  <div className="absolute inset-0 bg-black/30 md:bg-black/60 md:group-hover:bg-transparent transition-colors duration-700" />
-                  
-                  {/* Centered Play Button overlay */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 z-10">
-                    <div className="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-[#cbf902] bg-[#cbf902]/10 backdrop-blur-sm flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_20px_rgba(203,249,2,0.3)]">
-                      <svg className="w-6 h-6 md:w-8 md:h-8 fill-[#cbf902] translate-x-0.5" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
-                    </div>
-
-                    <div className="overflow-hidden mb-2">
-                      <span className="block text-[#cbf902] font-mono uppercase tracking-[0.6em] text-[8px] sm:text-[10px]">
-                        {project.category}
-                      </span>
-                    </div>
-                    <div className="overflow-hidden w-full px-2">
-                      <h3 className="text-white text-[clamp(1.5rem,4.5vw,4rem)] md:text-[clamp(2.5rem,6vw,6rem)] font-black uppercase tracking-tighter break-words">
-                        {project.title}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* Video controls bottom bar */}
-                  <div className="absolute bottom-0 left-0 w-full p-3 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-2 z-20">
-                    {/* Progress scrubber bar */}
-                    <div className="h-[2px] w-full bg-white/10 relative cursor-pointer">
-                      <div className="absolute left-0 top-0 h-full w-[45%] bg-[#cbf902]" />
-                      <div className="absolute left-[45%] -top-1 w-2.5 h-2.5 rounded-full bg-[#cbf902] shadow-[0_0_8px_#cbf902] scale-0 group-hover:scale-100 transition-transform duration-200" />
-                    </div>
-                    <div className="flex justify-between items-center font-mono text-[8px] text-white/60">
-                      <div className="flex items-center gap-4">
-                        <span className="hover:text-white transition-colors cursor-pointer">▶</span>
-                        <span className="hover:text-white transition-colors cursor-pointer">🔊</span>
-                        <span>02:14 / 05:00</span>
-                      </div>
-                      <div className="flex items-center gap-2 hover:text-white cursor-pointer transition-colors">
-                        <span>[HD] View Script Blueprint</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <StrategyBreakdown project={project} />
-              </div>
-            )}
-
-            <div className="mt-8 flex items-center gap-8 font-mono text-[10px] text-white/20 uppercase tracking-[0.5em]">
-              <span className="text-[#cbf902] font-bold">0{project.id}</span>
-              <div className="w-24 h-[1px] bg-white/5" />
-              <span>0{projects.length}</span>
-            </div>
-          </div>
+            {tick}%
+          </span>
         ))}
       </div>
 
-      <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white/5 z-20">
-        <div
-          ref={progressRef}
-          className="h-full bg-[#cbf902] origin-left scale-x-0"
-        />
-      </div>
-    </section>
-  );
-};
+      <div className="relative aspect-[5/3] lg:aspect-[5/4]">
+        <svg
+          viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+          className="absolute inset-0 size-full overflow-visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-acid)" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="var(--color-acid)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+            <line
+              key={f}
+              x1="0"
+              x2={CHART_W}
+              y1={f * CHART_H}
+              y2={f * CHART_H}
+              stroke="rgb(255 255 255 / 0.1)"
+              strokeDasharray={f === 1 ? undefined : "2 5"}
+            />
+          ))}
+          <path
+            d={afterArea}
+            fill={`url(#${gradientId})`}
+            className={cx("transition-opacity delay-700 duration-1000", inView ? "opacity-100" : "opacity-0")}
+          />
+          <path d={beforePath} fill="none" stroke="rgb(255 255 255 / 0.3)" strokeWidth="2" strokeLinecap="round" />
+          <path
+            d={afterPath}
+            fill="none"
+            stroke="var(--color-acid)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset={inView ? 0 : 1}
+            className="transition-[stroke-dashoffset] duration-[1800ms] ease-out-soft"
+          />
+          <circle
+            cx={afterEnd[0]}
+            cy={afterEnd[1]}
+            r="5"
+            fill="var(--color-acid)"
+            className={cx("transition-opacity delay-[1500ms] duration-500", inView ? "opacity-100" : "opacity-0")}
+          />
+        </svg>
 
-export default Work;
+        <span
+          className="absolute right-0 flex -translate-y-[calc(100%+12px)] items-baseline gap-2"
+          style={{ top: `${(afterEnd[1] / CHART_H) * 100}%` }}
+        >
+          <span className="label">After</span>
+          <span className="figure text-[1.375rem] text-acid">{result.value}</span>
+        </span>
+        <span
+          className="label absolute right-0 -translate-y-[calc(100%+8px)]"
+          style={{ top: `${(toPoint(BEFORE.at(-1))[1] / CHART_H) * 100}%` }}
+        >
+          Before
+        </span>
+      </div>
+
+      <span />
+      <div className="mt-3 flex justify-between">
+        {X_TICKS.map((tick) => (
+          <span key={tick} className="label">
+            {tick}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RetentionVisual({ item }) {
+  return (
+    <Stage title="Audience retention">
+      <div className="min-w-0 flex-1">
+        <RetentionChart result={item.result} />
+      </div>
+      <AdCard
+        variant="ugc"
+        label="The re-cut UGC ad"
+        className="ml-4 w-[24%] max-w-[136px] shrink-0 -rotate-[4deg] self-center sm:ml-6"
+      />
+    </Stage>
+  );
+}
+
+const VISUALS = { matrix: MatrixVisual, retention: RetentionVisual };
+
+function Detail({ term, children }) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-6">
+      <dt className="label pt-1">{term}</dt>
+      <dd className="text-[0.9375rem] leading-relaxed text-white/70">{children}</dd>
+    </div>
+  );
+}
+
+function FeaturedCase({ item, flip }) {
+  const Visual = VISUALS[item.visual];
+  return (
+    <Reveal
+      as="article"
+      className="panel grid overflow-hidden transition-colors duration-500 hover:border-white/15 lg:grid-cols-2"
+    >
+      <div className="flex flex-col p-6 sm:p-10 lg:p-12">
+        <p className="label">{item.niche}</p>
+        <h3 className="display mt-4 text-[clamp(1.7rem,3vw,2.6rem)]">{item.title}</h3>
+
+        <dl className="mt-8 grid gap-6">
+          <Detail term="Problem">{item.problem}</Detail>
+          <Detail term="The move">{item.move}</Detail>
+        </dl>
+
+        <ul className="mt-8 flex flex-wrap gap-2">
+          {item.chips.map((chip) => (
+            <li key={chip}>
+              <Chip>{chip}</Chip>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto pt-10">
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-white/10 pt-8">
+            <ResultFigure value={item.result.value} className="figure text-[clamp(4.5rem,7vw,6rem)] text-acid" />
+            <p className="max-w-[13rem] pb-2 text-[0.9375rem] leading-snug text-white/65">{item.result.label}</p>
+          </div>
+        </div>
+      </div>
+
+      {Visual && (
+        <div className={cx("p-2 sm:p-3", flip && "lg:order-first")}>
+          <Visual item={item} />
+        </div>
+      )}
+    </Reveal>
+  );
+}
+
+function MoreCase({ item, delay }) {
+  return (
+    <Reveal
+      as="article"
+      delay={delay}
+      className="panel flex flex-col p-6 transition-colors duration-500 hover:border-white/15 sm:p-8"
+    >
+      <p className="label">{item.niche}</p>
+      <h3 className="display mt-4 text-[clamp(1.5rem,2.2vw,1.9rem)]">{item.title}</h3>
+      <p className="label mt-7">The move</p>
+      <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/70">{item.move}</p>
+      <div className="mt-auto pt-8">
+        <div className="flex items-end justify-between gap-6 border-t border-white/10 pt-6">
+          <p className="max-w-[12rem] text-[0.9375rem] leading-snug text-white/65">{item.result.label}</p>
+          <ResultFigure value={item.result.value} className="figure shrink-0 text-[clamp(3rem,5vw,3.75rem)] text-acid" />
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+export default function Work() {
+  return (
+    <Section id="work">
+      <Container>
+        <SectionHead index="01" label="Selected work" title={work.title} lede={work.lede} />
+
+        <CardStack className="grid gap-6 lg:gap-8">
+          {work.featured.map((item, i) => (
+            <div key={item.id} className="stack-card rounded-[1.25rem] bg-night">
+              <FeaturedCase item={item} flip={i % 2 === 1} />
+            </div>
+          ))}
+        </CardStack>
+
+        <div className="mt-20 lg:mt-28">
+          <Reveal className="mb-6 flex items-center gap-4">
+            <p className="label shrink-0">Outside ecom</p>
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+          </Reveal>
+          <div className="grid gap-5 md:grid-cols-2 lg:gap-8">
+            {work.more.map((item, i) => (
+              <MoreCase key={item.id} item={item} delay={i * 90} />
+            ))}
+          </div>
+        </div>
+
+        <Reveal className="mt-16 flex flex-col items-start gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between lg:mt-20">
+          <p className="text-lg text-white/80">Want this for your account?</p>
+          <Button href="#contact">Get a free creative audit</Button>
+        </Reveal>
+      </Container>
+    </Section>
+  );
+}
