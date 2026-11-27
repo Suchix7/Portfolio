@@ -68,7 +68,7 @@ const READINGS = [
   { label: "ROAS", value: 4.2, decimals: 1, suffix: "x" },
   { label: "Hook rate", value: 38, suffix: "%" },
   { label: "CPA", value: 14, prefix: "$" },
-  { label: "CTR", value: 2.9, decimals: 1, suffix: "%" },
+  { label: "CTR", value: 4.6, decimals: 1, suffix: "%" },
   { label: "Hold rate", value: 61, suffix: "%" },
 ];
 const reading = ({ prefix = "", suffix = "", decimals = 0 }, value) => `${prefix}${value.toFixed(decimals)}${suffix}`;
