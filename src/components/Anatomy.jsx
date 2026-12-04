@@ -39,9 +39,11 @@ function Marker({ n, part, active, onSelect }) {
 function AdStage({ active, onSelect }) {
   return (
     <div className="panel p-2">
-      <div className="relative overflow-hidden rounded-[0.9rem] border border-white/[0.06] bg-black/50 px-12 py-4 sm:px-20 sm:py-6 lg:px-12 lg:py-12">
+      <div className="relative overflow-hidden rounded-[0.9rem] border border-white/[0.06] bg-black/50 px-12 py-4 sm:px-20 sm:py-6 lg:px-10 lg:py-10 xl:px-12 xl:py-12">
         <div className="grid-fade pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto w-[clamp(108px,min(30vw,calc((100svh-24rem)*0.5625)),170px)] lg:w-[min(320px,calc((100svh-15rem)*0.5625))]">
+        {/* From lg the ad is capped by its column as well as the screen height,
+            so it never outgrows the stage on a 1024px-wide tablet in landscape. */}
+        <div className="relative mx-auto w-[clamp(108px,min(30vw,calc((100svh-24rem)*0.5625)),170px)] lg:w-full lg:max-w-[min(320px,calc((100svh-17rem)*0.5625))]">
           <AdCard variant="headline" label="Example ad, marked with its five decisions" {...anatomy.example} />
           {anatomy.parts.map((part, i) => (
             <Marker key={part.id} n={i + 1} part={part} active={active === i} onSelect={() => onSelect(i)} />
