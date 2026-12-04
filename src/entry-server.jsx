@@ -1,6 +1,9 @@
 import { renderToString } from "react-dom/server";
 import App from "./App.jsx";
-import { about, anatomy, faq, hero, method, services, site, work } from "./content";
+import { about, anatomy, auditSample, faq, hero, method, services, site, work } from "./content";
+
+// The free audit is shown on the page as its own panel, but it is still an offer.
+const offers = [auditSample, ...services.offers];
 
 // Build-time only (see scripts/prerender.mjs). Renders the page to HTML so
 // crawlers and link previews get real content without running JavaScript,
@@ -54,7 +57,7 @@ export const jsonLd = () => ({
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Services",
-        itemListElement: services.offers.map((offer) => ({
+        itemListElement: offers.map((offer) => ({
           "@type": "Offer",
           itemOffered: { "@type": "Service", name: offer.name, description: offer.pitch },
         })),
@@ -83,7 +86,7 @@ export const llmsTxt = () =>
     ...about.paragraphs,
     "",
     "## Services",
-    ...services.offers.map((o) => `- ${o.name} (${o.price}): ${o.pitch}`),
+    ...offers.map((o) => `- ${o.name} (${o.price}): ${o.pitch}`),
     "",
     "## Method",
     ...method.stages.map((s) => `${s.id}. ${s.title}: ${s.body}`),

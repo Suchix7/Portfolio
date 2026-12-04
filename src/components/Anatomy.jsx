@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { anatomy } from "../content";
 import AdCard from "./AdCard";
+import Diagnose from "./Diagnose";
 import { Container, DESKTOP, Reveal, Section, SectionHead, cx, useMediaQuery } from "./ui";
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -14,7 +15,8 @@ function Marker({ n, part, active, onSelect }) {
       aria-pressed={active}
       aria-label={`${n}. ${part.name}`}
       className={cx(
-        "absolute z-10 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border font-mono text-[11px] font-medium transition-colors duration-300",
+        // The ::before widens the tap area to 44px without growing the dot.
+        "absolute z-10 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border font-mono text-[11px] font-medium transition-colors duration-300 before:absolute before:-inset-2 before:rounded-full",
         active
           ? "animate-pulse-dot border-acid bg-acid text-black"
           : "border-white/30 bg-night/90 text-white/80 hover:border-white/70 hover:text-white",
@@ -144,35 +146,6 @@ function Dissection() {
   );
 }
 
-function FormatRow({ format, index }) {
-  return (
-    <Reveal
-      as="li"
-      delay={index * 70}
-      className="group grid gap-5 border-b border-white/10 py-7 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-12 lg:items-baseline lg:gap-10 lg:py-9"
-    >
-      <div className="flex items-baseline gap-4 sm:col-span-2 lg:col-span-5">
-        <span className="label w-6 shrink-0 text-acid transition-[opacity,translate] duration-500 ease-out-soft lg:-translate-x-1 lg:opacity-0 lg:group-hover:translate-x-0 lg:group-hover:opacity-100">
-          {pad(index + 1)}
-        </span>
-        <h4 className="display text-[clamp(1.5rem,2.4vw,2rem)] text-white/85 transition-[color,translate] duration-500 ease-out-soft group-hover:text-white lg:group-hover:translate-x-1.5">
-          {format.name}
-        </h4>
-      </div>
-      <div className="pl-10 lg:col-span-3 lg:pl-0">
-        <p className="label">Job</p>
-        <p className="mt-2 text-[1.0625rem] font-medium leading-snug text-acid">{format.job}</p>
-      </div>
-      <div className="pl-10 sm:pl-0 lg:col-span-4">
-        <p className="label">Use it when</p>
-        <p className="mt-2 text-[0.9375rem] leading-relaxed text-white/65 transition-colors duration-500 group-hover:text-white/85">
-          {format.when}
-        </p>
-      </div>
-    </Reveal>
-  );
-}
-
 export default function Anatomy() {
   return (
     <Section id="anatomy">
@@ -181,14 +154,7 @@ export default function Anatomy() {
         <Dissection />
 
         <div className="mt-24 lg:mt-36">
-          <Reveal className="mb-10 lg:mb-14">
-            <h3 className="display max-w-[22ch] text-[clamp(1.8rem,3.4vw,2.75rem)]">{anatomy.formatsTitle}</h3>
-          </Reveal>
-          <ul className="border-t border-white/10">
-            {anatomy.formats.map((format, i) => (
-              <FormatRow key={format.name} format={format} index={i} />
-            ))}
-          </ul>
+          <Diagnose />
         </div>
       </Container>
     </Section>

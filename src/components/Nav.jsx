@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { nav, site } from "../content";
 import { Button, cx } from "./ui";
@@ -6,6 +6,7 @@ import { Button, cx } from "./ui";
 const Nav = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const header = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -14,15 +15,26 @@ const Nav = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The open menu closes on Escape, on a tap outside it, and once the page
+  // has been scrolled away from where it was opened.
   useEffect(() => {
     if (!open) return;
+    const openedAt = window.scrollY;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onPointer = (e) => !header.current?.contains(e.target) && setOpen(false);
+    const onScroll = () => Math.abs(window.scrollY - openedAt) > 80 && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header ref={header} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
       <div
         className={cx(
           "mx-auto max-w-[1240px] rounded-2xl border transition-[background-color,border-color,backdrop-filter] duration-300",
@@ -32,7 +44,7 @@ const Nav = () => {
         )}
       >
         <div className="flex h-14 items-center justify-between gap-2 pl-3.5 pr-1.5 sm:gap-4 sm:pl-5 sm:pr-2">
-          <a href="#top" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap text-[0.9375rem] font-medium tracking-tight">
+          <a href="#top" className="flex min-w-0 items-center gap-2.5 whitespace-nowrap py-2.5 text-[0.9375rem] font-medium tracking-tight">
             <span className="size-2 shrink-0 rounded-full bg-acid animate-pulse-dot" aria-hidden="true" />
             {site.name}
             <span className="hidden text-white/45 sm:inline">/ {site.role}</span>

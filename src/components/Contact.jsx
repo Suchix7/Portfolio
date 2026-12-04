@@ -104,7 +104,8 @@ function FooterColumn({ title, className, children }) {
   );
 }
 
-const linkClass = "text-[0.9375rem] text-white/70 transition-colors duration-300 hover:text-white";
+// Padded so each link is a comfortable tap target on touch screens.
+const linkClass = "inline-flex items-center gap-1.5 py-2 text-[0.9375rem] text-white/70 transition-colors duration-300 hover:text-white";
 
 function Footer() {
   const time = useLocalTime();
@@ -120,7 +121,7 @@ function Footer() {
           </div>
 
           <FooterColumn title="Pages" className="lg:col-span-2">
-            <ul className="space-y-2.5">
+            <ul className="-my-2">
               {nav.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className={linkClass}>
@@ -132,14 +133,14 @@ function Footer() {
           </FooterColumn>
 
           <FooterColumn title="Elsewhere" className="lg:col-span-2">
-            <ul className="space-y-2.5">
+            <ul className="-my-2">
               {site.socials.map((social) => (
                 <li key={social.name}>
                   <a
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cx(linkClass, "group inline-flex items-center gap-1.5")}
+                    className={cx(linkClass, "group")}
                   >
                     {social.name}
                     <ArrowUpRight
@@ -166,7 +167,7 @@ function Footer() {
           <p className="label">
             &copy; {year} {site.name}
           </p>
-          <a href="#top" className="label inline-flex items-center gap-2 transition-colors duration-300 hover:text-white">
+          <a href="#top" className="label -my-3 inline-flex items-center gap-2 self-start py-3 transition-colors duration-300 hover:text-white sm:self-auto">
             Back to top
             <ArrowUp className="size-3.5" aria-hidden="true" />
           </a>

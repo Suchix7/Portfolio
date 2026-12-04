@@ -19,6 +19,82 @@ function Badge({ won, children }) {
   );
 }
 
+const amount = (value) => parseFloat(value.replace(/[^\d.]/g, "")) || 0;
+
+/**
+ * Phone-only results: both options on one full-width panel, one metric at a
+ * time, each as a bar. Two side-by-side cards are too narrow for this on a
+ * phone, so the per-card metrics below only show from `sm` up.
+ */
+function Scoreboard({ options }) {
+  const [first] = options;
+  return (
+    <div className="panel animate-rise mt-3 p-5 sm:hidden">
+      <div className="flex items-center justify-between gap-4">
+        <p className="label">How each scored</p>
+        <p className="label flex items-center gap-3">
+          {options.map((option) => (
+            <span key={option.id} className="flex items-center gap-1.5">
+              <span className={cx("size-2 rounded-full", option.won ? "bg-acid" : "bg-white/35")} aria-hidden="true" />
+              {option.id}
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <dl className="mt-5 flex flex-col gap-5">
+        {first.metrics.map((metric, m) => {
+          const top = Math.max(...options.map((option) => amount(option.metrics[m].value)));
+          const cost = metric.label === "CPA";
+          return (
+            <div key={metric.label}>
+              <dt className="label flex items-baseline justify-between gap-3 text-white/85">
+                {metric.label}
+                <span className="text-white/45">{cost ? "Lower wins" : "Higher wins"}</span>
+              </dt>
+              {options.map((option, i) => {
+                const { value } = option.metrics[m];
+                return (
+                  <dd key={option.id} className="mt-2.5 flex items-center gap-3">
+                    <span className="label w-3 shrink-0">
+                      <span className="sr-only">Option </span>
+                      {option.id}
+                    </span>
+                    <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
+                      <span
+                        className={cx("bar-fill block h-full rounded-full", option.won ? "bg-acid" : "bg-white/35")}
+                        style={{ width: `${Math.max(4, (amount(value) / top) * 100)}%`, "--bar-delay": `${m * 120 + i * 60}ms` }}
+                      />
+                    </span>
+                    <span
+                      className={cx("figure w-[4.25rem] shrink-0 text-right text-2xl", option.won ? "text-acid" : "text-white/75")}
+                    >
+                      {value}
+                    </span>
+                  </dd>
+                );
+              })}
+            </div>
+          );
+        })}
+      </dl>
+
+      <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-5">
+        {[...options]
+          .sort((a, b) => Number(b.won) - Number(a.won))
+          .map((option) => (
+            <div key={option.id}>
+              <p className={cx("label", option.won && "text-acid")}>
+                Why {option.id} {option.won ? "won" : "lost"}
+              </p>
+              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-white/70">{option.why}</p>
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
+
 function OptionCard({ option, pick, onPick, buttonRef }) {
   const voted = pick !== null;
   const mine = pick === option.id;
@@ -88,6 +164,12 @@ function OptionCard({ option, pick, onPick, buttonRef }) {
             <span className="mt-1.5 block text-[0.8125rem] leading-snug text-white/65 sm:mt-2 sm:text-[0.9375rem] sm:leading-relaxed">
               {option.description}
             </span>
+            {!voted && (
+              <span className="label mt-3 flex items-center gap-1.5 text-acid sm:hidden">
+                Tap to pick
+                <ArrowRight className="size-3" aria-hidden="true" />
+              </span>
+            )}
           </span>
           {!voted && (
             <span
@@ -102,17 +184,17 @@ function OptionCard({ option, pick, onPick, buttonRef }) {
 
       <div
         className={cx(
-          "grid transition-[grid-template-rows,opacity,visibility] duration-700 ease-out-soft",
+          "hidden transition-[grid-template-rows,opacity,visibility] duration-700 ease-out-soft sm:grid",
           voted ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0",
         )}
       >
         <div className="min-h-0 overflow-hidden">
           <div className="mx-3.5 border-t border-white/10 pb-5 pt-4 sm:mx-7 sm:pb-7 sm:pt-6">
-            <dl className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
+            <dl className="grid grid-cols-3 gap-4">
               {option.metrics.map((metric) => (
-                <div key={metric.label} className="flex items-baseline justify-between gap-2 sm:block">
+                <div key={metric.label}>
                   <dt className="label">{metric.label}</dt>
-                  <dd className={cx("figure text-[1.375rem] sm:mt-2.5 sm:text-[clamp(1.9rem,3.4vw,2.75rem)]", tone)}>
+                  <dd className={cx("figure mt-2.5 text-[clamp(1.9rem,3.4vw,2.75rem)]", tone)}>
                     {metric.value}
                   </dd>
                 </div>
@@ -163,17 +245,19 @@ export default function SplitTest() {
           ))}
         </div>
 
-        <div aria-live="polite" className="mt-5 lg:mt-8">
+        {picked && <Scoreboard options={splitTest.options} />}
+
+        <div aria-live="polite" className="mt-3 sm:mt-5 lg:mt-8">
           {picked && (
-            <div className="panel animate-rise flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div className="flex items-start gap-4">
+            <div className="panel animate-rise flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+              <div className="flex items-start gap-3.5 sm:gap-4">
                 <span
                   aria-hidden="true"
-                  className={cx("mt-2.5 size-2.5 shrink-0 rounded-full", picked.won ? "bg-acid" : "bg-white/40")}
+                  className={cx("mt-1 size-2.5 shrink-0 rounded-full sm:mt-2.5", picked.won ? "bg-acid" : "bg-white/40")}
                 />
                 <div>
                   <p className="label">Your pick: option {picked.id}</p>
-                  <p className="mt-2 max-w-2xl text-lg leading-snug text-white/85 sm:text-xl">
+                  <p className="mt-2 max-w-2xl text-[1.0625rem] leading-snug text-white/85 sm:text-xl">
                     {picked.won ? splitTest.feedback.right : splitTest.feedback.wrong}
                   </p>
                 </div>

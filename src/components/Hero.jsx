@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { hero, site } from "../content";
+import { hero } from "../content";
 import AdCard from "./AdCard";
 import { Button, Container, CountUp, Eyebrow, SplitWords, cx } from "./ui";
 import { FINE_POINTER, INTRO_MS, MOTION_OK, Magnetic, gsap, useGSAP } from "./motion";
@@ -117,11 +117,11 @@ function CreativeDeck() {
       <MetricTag label="Winner, scaled" value="2x spend" className="bottom-[13%] right-0 sm:-right-2" delay={900} lime />
 
       <div className="mt-2 flex animate-rise items-center justify-between gap-4" style={rise(1000)}>
-        <p className="label" aria-live="polite">
+        <p className="label whitespace-nowrap" aria-live="polite">
           <span className="text-acid">{String(front + 1).padStart(2, "0")}</span> / {String(DECK.length).padStart(2, "0")}
           <span className="ml-3 text-white/80">{DECK[front].name}</span>
         </p>
-        <p className="label hidden sm:block">Click a card to shuffle</p>
+        <p className="label hidden whitespace-nowrap min-[400px]:block">Tap to shuffle</p>
       </div>
     </div>
   );
@@ -199,7 +199,7 @@ const Hero = () => {
             </div>
 
             <p className="mt-5 animate-rise text-sm text-white/50" style={rise(600)}>
-              Free, no call needed. Based in {site.location}, working with brands worldwide.
+              Free, no call needed. Reply within 24 hours.
             </p>
           </div>
 

@@ -151,6 +151,9 @@ export function Intro() {
       // Colour changes run here rather than as CSS transitions, so they stay in
       // step with the rest of the timeline.
       tl.to(q(".feed-tile:not(.feed-win)"), { opacity: 0.22, duration: 0.45, ease: "power1.out" }, STOP);
+      // The other ads are dim now, so the top and bottom shade can go. On a short
+      // phone it would otherwise darken the lower edge of the winning ad.
+      tl.to(q(".intro-shade"), { opacity: 0, duration: 0.3, ease: "none" }, STOP);
       tl.to(focus, { color: "#cbf902", duration: 0.2, ease: "none" }, STOP);
       tl.to(
         winner,
@@ -236,7 +239,7 @@ export function Intro() {
                     <div key={i} className="feed-tile feed-win">
                       <span className="feed-ring" />
                       <div className="feed-win-face">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-[4cqw]">
                           <span className="feed-win-label">Hook {win.hook}</span>
                           <span className="feed-win-label">Winner</span>
                         </div>

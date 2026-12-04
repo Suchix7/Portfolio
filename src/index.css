@@ -358,9 +358,11 @@
     display: block;
     white-space: nowrap;
     font-family: var(--font-mono);
-    font-size: max(9px, 7cqw);
+    /* No pixel floor: the card is scaled up when it wins, and a floor makes
+       the two labels on the top row collide on a phone-sized card. */
+    font-size: 6.6cqw;
     line-height: 1;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgb(0 0 0 / 0.7);
   }
@@ -375,7 +377,7 @@
     padding: 3.2cqw 0;
     border-top: 1px solid rgb(0 0 0 / 0.2);
     font-family: var(--font-mono);
-    font-size: max(8px, 7cqw);
+    font-size: 7cqw;
     line-height: 1;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -509,11 +511,6 @@
     transform: none;
   }
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 @keyframes float-y {
   0%,
   100% {
@@ -543,15 +540,23 @@
   }
 }
 
-.animate-marquee {
-  animation: marquee 38s linear infinite;
-}
 .animate-float {
   animation: float-y 7s ease-in-out infinite;
 }
 .animate-rise {
   animation: rise-in 0.9s var(--ease-out-soft) both;
   animation-delay: var(--rise-delay, 0ms);
+}
+/* A result bar that draws out from the left (split-test scoreboard). */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.bar-fill {
+  transform-origin: left;
+  animation: bar-grow 0.9s var(--ease-out-soft) both;
+  animation-delay: calc(250ms + var(--bar-delay, 0ms));
 }
 .animate-pulse-dot {
   animation: pulse-dot 2.2s ease-out infinite;

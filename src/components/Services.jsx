@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
-import { services, site } from "../content";
+import { services } from "../content";
+import AuditSample from "./AuditSample";
 import { Section, Container, SectionHead, Reveal, Button, cx } from "./ui";
 
 function OfferCard({ offer, delay }) {
@@ -45,7 +46,7 @@ function OfferCard({ offer, delay }) {
       </ul>
 
       <div className="mt-auto pt-9 lg:mt-0">
-        <Button href={site.auditMailto} variant={lime ? "dark" : "ghost"} className="w-full">
+        <Button href="#contact" variant={lime ? "dark" : "ghost"} className="w-full">
           {offer.cta}
         </Button>
       </div>
@@ -58,7 +59,8 @@ export default function Services() {
     <Section id="services">
       <Container>
         <SectionHead index="05" label="Services" title={services.title} lede={services.lede} />
-        <div className="grid gap-4 lg:grid-cols-3">
+        <AuditSample />
+        <div className="grid gap-4 lg:grid-cols-2">
           {services.offers.map((offer, i) => (
             <OfferCard key={offer.id} offer={offer} delay={i * 90} />
           ))}

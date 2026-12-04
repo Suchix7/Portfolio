@@ -185,14 +185,25 @@ export function Chip({ children, className }) {
 
 /** Counts from 0 to `to` when scrolled into view. */
 export function CountUp({ to, prefix = "", suffix = "", decimals = 0, duration = 1400, delay = 0, className }) {
-  const [ref, inView] = useInView({ threshold: 0.4 });
-  const [value, setValue] = useState(() => (typeof window === "undefined" ? to : 0));
+  const [ref, inView] = useInView({ threshold: 0, rootMargin: "0px" });
+  // The server render and reduced-motion visitors get the final number outright.
+  const [value, setValue] = useState(() =>
+    typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? to : 0,
+  );
+
+  // `delay` holds the count back until that long after mount (so it waits out
+  // the intro), not after scrolling in: once it has passed, counting starts
+  // the moment the number is in view.
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
 
   useEffect(() => {
     if (!inView) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame;
-    const start = performance.now() + (reduced ? 0 : delay);
+    const start = reduced ? 0 : Math.max(performance.now(), mountedAt.current + delay);
     const tick = (now) => {
       const t = reduced ? 1 : Math.min(1, Math.max(0, now - start) / duration);
       setValue(to * (1 - Math.pow(1 - t, 3)));

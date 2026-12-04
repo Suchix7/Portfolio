@@ -120,7 +120,7 @@ function MatrixVisual({ item }) {
       <AdCard
         variant="notes"
         label="The winning hook, briefed as a notes-style ad"
-        className="relative z-10 -ml-3 w-[27%] max-w-[150px] shrink-0 translate-y-4 rotate-[5deg] self-end sm:-ml-5"
+        className="relative z-10 ml-1 w-[24%] max-w-[150px] shrink-0 translate-y-4 rotate-[5deg] self-end sm:-ml-2 sm:w-[27%]"
       />
     </Stage>
   );
@@ -314,7 +314,7 @@ function MoreCase({ item, delay }) {
 
 export default function Work() {
   return (
-    <Section id="work">
+    <Section id="work" tabIndex={-1} className="focus:outline-none">
       <Container>
         <SectionHead index="01" label="Selected work" title={work.title} lede={work.lede} />
 

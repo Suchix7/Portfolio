@@ -56,7 +56,7 @@ export const hero = {
   // Rendered as: {titleLead} <accent>{titleAccent}</accent>
   titleLead: "I find the ads your brand",
   titleAccent: "scales on.",
-  lede: "Customer research, angles and structured tests for DTC brands on Meta, built into AI-made VSLs, song ads and mini-dramas. $3M+ in revenue generated so far, without betting the budget on hunches.",
+  lede: "Customer research, angles and structured tests for DTC brands on Meta, built into AI-made VSLs, song ads and mini-dramas.",
   primaryCta: "Get a free creative audit",
   secondaryCta: "See the work",
   // CONFIRM: "$3M+" is described here as revenue generated for brands.
@@ -66,19 +66,6 @@ export const hero = {
     { count: { to: 2, suffix: "x" }, label: "Meta spend scaled, CPA held" },
   ],
 };
-
-export const formats = [
-  "AI VSLs",
-  "AI song ads",
-  "AI dramas",
-  "Static ads",
-  "Us vs. them",
-  "Advertorials",
-  "Listicles",
-  "Hook testing",
-  "Scripts",
-  "Angle maps",
-];
 
 // CONFIRM: these four cases and their numbers come from the previous
 // site. Replace niche labels with brand names if clients allow it.
@@ -215,7 +202,8 @@ export const anatomy = {
       spot: { x: -7, y: 94 },
     },
   ],
-  formatsTitle: "Formats are tools. Each has a job.",
+  // Not rendered on the page any more. scripts/entry-server.jsx still reads it
+  // for llms.txt, so the key stays until that file is updated.
   formats: [
     { name: "AI VSL", job: "The full argument", when: "The purchase takes real consideration." },
     { name: "AI song ad", job: "A hook that stays in the ear", when: "Every claim in the category sounds the same." },
@@ -256,7 +244,7 @@ export const method = {
       id: "01",
       tag: "Research",
       title: "Start with the customer's words",
-      body: "Reviews, comments, support tickets and competitor ads, mined for the exact phrases buyers already use. That becomes three to five messaging pillars.",
+      body: "Reviews, comments, support tickets and competitor ads, mined for the exact phrases buyers already use. That becomes three to five messaging pillars and the two or three buyer types worth naming in an ad.",
       stats: [
         { value: "150+", label: "Phrases pulled" },
         { value: "3 to 5", label: "Pillars" },
@@ -267,7 +255,7 @@ export const method = {
       id: "02",
       tag: "Angles",
       title: "Map angles, then hooks",
-      body: "Each pillar branches into angles: pain, curiosity, proof, mechanism. Each angle gets several hooks built only to win the first three seconds.",
+      body: "Each pillar branches into angles: pain, curiosity, proof, mechanism, identity, objection. Each round tests genuinely different angles, not ten edits of one.",
       stats: [
         { value: "2 to 4", label: "Angles per pillar" },
         { value: "3 to 6", label: "Hooks per angle" },
@@ -289,7 +277,7 @@ export const method = {
       id: "04",
       tag: "Testing",
       title: "Test one variable at a time",
-      body: "Hooks first, then value proposition, then CTA. A result is never ambiguous about what caused it.",
+      body: "Hooks first, then value proposition, then CTA. Each test gets a kill line and a scale line written down before launch, so a result is never ambiguous about what caused it or what happens next.",
       stats: [
         { value: "30%+", label: "Hook rate target" },
         { value: "10%+", label: "Hold rate target" },
@@ -300,7 +288,7 @@ export const method = {
       id: "05",
       tag: "Diagnosis",
       title: "Read what the numbers mean",
-      body: "Weak hook rate with strong hold rate means fix the opener, not the story. It all goes into a running audit, so the next brief starts from evidence.",
+      body: "Every result is read for what it says about each part of the ad, not just whether it won. It all goes into a running audit, so the next brief starts from evidence.",
       stats: [
         { value: "Weekly", label: "Creative audit" },
         { value: "Re-cut", label: "Before a rebuild" },
@@ -311,7 +299,7 @@ export const method = {
       id: "06",
       tag: "Scale",
       title: "Scale winners, refresh early",
-      body: "Winners get budget while the next round is already in production. Hook rate decay is the early warning, long before CPA spikes.",
+      body: "Winners get budget while the next round is already in production. A winner is iterated in order: new hooks on the same body, then the same angle in a new format, then a new angle. Hook rate decay is the early warning, long before CPA spikes.",
       stats: [
         { value: "Bi-weekly", label: "Refresh cadence" },
         { value: "Hook decay", label: "Fatigue signal" },
@@ -327,20 +315,6 @@ export const services = {
   title: { lead: "Three ways to", accent: "work together." },
   lede: "Start small. If the audit is useful, the rest is an easy decision.",
   offers: [
-    {
-      id: "audit",
-      name: "Creative audit",
-      price: "Free",
-      pitch: "A short teardown of the ads you are running now.",
-      includes: [
-        "What is fatiguing and why",
-        "Angles your account is missing",
-        "Three tests to run next",
-        "Reply within 24 hours",
-      ],
-      cta: "Request an audit",
-      featured: false,
-    },
     {
       id: "sprint",
       name: "Strategy sprint",
@@ -374,58 +348,53 @@ export const services = {
   ],
 };
 
+// The free audit, shown as a worked example. The brand is made up and is
+// labelled as such on the page.
+export const auditSample = {
+  price: "Free · Reply within 24 hours",
+  name: "Creative audit",
+  pitch: "A teardown of the ads you're running now: what is fatiguing, which angles are missing, and three tests to run next. Here is what one looks like.",
+  cta: "Request your audit",
+  keep: "Yours to keep whether or not we work together.",
+  docLabel: "Example audit",
+  docChip: "Made-up brand",
+  docBrand: "A magnesium sleep drink spending $60k a month on Meta.",
+  tabs: [
+    { id: "fatigue", label: "Fatiguing", items: [
+      "Top spender, a UGC testimonial 41 days live: hook rate down from 34% to 21% in three weeks. CPA hasn't moved yet. It will.",
+      "Four of six active ads open on the same line, \"I haven't slept this well in years.\" That is one idea paid for four times.",
+      "No new concept launched in 30 days. Everything live is a variation.",
+    ] },
+    { id: "angles", label: "Missing", items: [
+      "Mechanism: nothing explains why magnesium and not melatonin. Reviews keep saying it; no ad does.",
+      "Identity: shift workers and new parents show up all over the reviews and in none of the ads.",
+      "Objection: \"Will I feel groggy?\" is the top question in comments. No ad answers it.",
+    ] },
+    { id: "tests", label: "Next tests", items: [
+      "Hook test on the top spender: three new openers on the same body. Win line: hook rate back above 30% at the same CPA.",
+      "New angle, mechanism-led: \"Melatonin knocks you out. This lets you fall asleep.\" As an AI VSL, because it needs explaining.",
+      "New persona: a 30-second mini-drama for night-shift nurses, with a static version alongside to test the call-out cheaply.",
+    ] },
+  ],
+};
+
 export const about = {
   title: { lead: "Strategy first.", accent: "Then the ad." },
   paragraphs: [
     "I'm Sujal. I came to marketing from tech, so I run creative the way an engineer would: research in, hypotheses out, and every test built to explain itself.",
     "Most of what I ship is made with AI: VSLs, song ads and short dramas, with no shoot days in between. AI is how an idea gets made in days. The strategy underneath is still why it works.",
   ],
-  principles: [
-    {
-      title: "The customer writes the best copy",
-      body: "The winning hook is usually already sitting in a review.",
-    },
-    {
-      title: "One variable or it didn't happen",
-      body: "A test you can't explain is a test you can't repeat.",
-    },
-    {
-      title: "AI makes it fast. Strategy makes it work.",
-      body: "Speed only matters if the angle was right to begin with.",
-    },
-  ],
-  // The card beside the bio. CONFIRM the timings match how you work.
+  // The card beside the bio.
   rhythm: {
     title: "What working together looks like",
     status: "Taking on new brands",
-    steps: [
-      {
-        when: "Within 24 hours",
-        what: "Your audit lands",
-        detail: "What is fatiguing, which angles are missing, and three tests to run next.",
-      },
-      {
-        when: "Week one",
-        what: "First concepts in testing",
-        detail: "Customer research done, angles mapped, the first hooks live with spend behind them.",
-      },
-      {
-        when: "Every week",
-        what: "A creative audit",
-        detail: "What won, what lost and why, read from hook rate and hold rate.",
-      },
-      {
-        when: "Every two weeks",
-        what: "Fresh creative, before fatigue",
-        detail: "The next round is in production while the current winners still have room to scale.",
-      },
-    ],
   },
   facts: [
-    { label: "Based in", value: "Kathmandu, Nepal" },
+    { label: "Based in", value: "Kathmandu, Nepal (GMT+5:45)" },
+    { label: "Works", value: "Async, replies within a day" },
     { label: "Focus", value: "Ecom and DTC on Meta" },
-    { label: "Formats", value: "AI VSLs, songs, dramas" },
     { label: "Background", value: "Tech, then marketing" },
+    { label: "Formats", value: "AI VSLs, songs, dramas" },
   ],
 };
 
@@ -441,21 +410,20 @@ export const faq = {
       q: "Do you make the ads or only plan them?",
       a: "Both, without a camera crew. I own the research, angles and scripts, and the ads themselves are produced with AI: VSLs, song ads, short dramas and statics. With no shoot days or creator back-and-forth, a concept is testable in under five days.",
     },
+    // CONFIRM with Sujal
     {
-      q: "How do you decide what to test?",
-      a: "One variable at a time: hooks first, then the value proposition, then the CTA. Each test is scored on hook rate and hold rate before any budget moves.",
+      q: "Do you replace our media buyer or agency?",
+      a: "No. I own what goes into the ads; your buyer owns budgets and campaign structure. Every test is written to fit how they already run the account.",
     },
+    // CONFIRM with Sujal
     {
-      q: "How soon will we see something?",
-      a: "The free audit comes back within 24 hours. In an engagement, the first concepts are usually in testing within the first week, with a creative audit every week after that.",
+      q: "What do you need from us?",
+      a: "For the audit, your ad library link. For an engagement, view access to the ad account, your reviews and any customer research you already have. Nothing launches without your sign-off.",
     },
+    // CONFIRM with Sujal
     {
-      q: "What does the free audit cover?",
-      a: "A short teardown of your live ads: what is fatiguing, which angles are missing, and three specific tests I would run next. Yours to keep whether or not we work together.",
-    },
-    {
-      q: "Where are you based?",
-      a: "Kathmandu, Nepal (GMT+5:45). I work async with brands in other time zones and reply within a day.",
+      q: "Will AI-made ads look like AI?",
+      a: "Not if the format fits the angle. Anything that reads as artificial gets cut before it spends. If a product needs real hands-on footage, I'll say so in the audit.",
     },
   ],
 };
@@ -464,5 +432,89 @@ export const contact = {
   title: { lead: "Let's find your next", accent: "winning ad." },
   lede: "Send me your ad library link. I'll come back within 24 hours with what I'd test first.",
   cta: "Request a free creative audit",
-  note: "Free. No call needed. Reply within 24 hours.",
+  note: "Free. No call needed. Yours to keep.",
+};
+
+// "Diagnose the readout": pick a symptom, see which part of the ad to fix.
+// These are example readouts, not client results. `fill`, `target` and `from`
+// are percentages of the bar (hook 0-50%, hold 0-25%, CTR 0-3%, CPA $0-80).
+// `parts` are the numbers of the anatomy parts above (1 = call-out ... 5 = CTA).
+export const diagnose = {
+  title: "Then the numbers say which one to fix.",
+  lede: "Every metric points at a different part of the ad. Pick a readout and see what I'd change, and what I'd leave alone.",
+  note: "Example readouts with illustrative numbers. Targets: 30%+ hook rate, 10%+ hold rate, $35 CPA.",
+  status: { cause: "Start here", low: "Knock-on", ok: "On target" },
+  cta: "Seeing this in your account? Get it audited",
+  cases: [
+    {
+      id: "no-stop",
+      symptom: "Nobody stops",
+      readout: [
+        { name: "Hook rate", value: "12%", fill: 24, target: 60, status: "cause" },
+        { name: "Hold rate", value: "4%", fill: 16, target: 40, status: "low" },
+        { name: "CTR", value: "0.6%", fill: 20, target: 33, status: "low" },
+        { name: "CPA", value: "$61", fill: 76, target: 44, status: "low" },
+      ],
+      verdict: "The opener is the problem. Everything after it never got a chance.",
+      parts: [2, 1],
+      test: "Keep the body. Write four new openers: two new first lines, two new first frames, tested separately so the winner explains itself.",
+      leave: "Don't rebuild the ad. Hold rate this low is a symptom of the hook, not the story.",
+    },
+    {
+      id: "stop-leave",
+      symptom: "They stop, then leave",
+      readout: [
+        { name: "Hook rate", value: "37%", fill: 74, target: 60, status: "ok" },
+        { name: "Hold rate", value: "5%", fill: 20, target: 40, status: "cause" },
+        { name: "CTR", value: "0.7%", fill: 23, target: 33, status: "low" },
+        { name: "CPA", value: "$49", fill: 61, target: 44, status: "low" },
+      ],
+      verdict: "The hook works, but it makes a promise the next ten seconds don't keep.",
+      parts: [4, 3],
+      test: "Re-cut seconds 3 to 15: get to the proof sooner and give a new reason to keep watching every few seconds. Same hook, same offer.",
+      leave: "Keep the hook. It's the one part of this ad earning its spend.",
+    },
+    {
+      id: "no-click",
+      symptom: "They watch, nobody clicks",
+      readout: [
+        { name: "Hook rate", value: "34%", fill: 68, target: 60, status: "ok" },
+        { name: "Hold rate", value: "13%", fill: 52, target: 40, status: "ok" },
+        { name: "CTR", value: "0.4%", fill: 13, target: 33, status: "cause" },
+        { name: "CPA", value: "$66", fill: 83, target: 44, status: "low" },
+      ],
+      verdict: "People enjoyed the ad and didn't get a reason to act.",
+      parts: [5],
+      test: "Test the offer framing first (bundle, discount or guarantee), then the closing line. Attention without a reason to buy is a brand film.",
+      leave: "Don't touch the opener or the story. Attention isn't the problem.",
+    },
+    {
+      id: "no-buy",
+      symptom: "They click, nobody buys",
+      readout: [
+        { name: "Hook rate", value: "33%", fill: 66, target: 60, status: "ok" },
+        { name: "Hold rate", value: "12%", fill: 48, target: 40, status: "ok" },
+        { name: "CTR", value: "2.4%", fill: 80, target: 33, status: "ok" },
+        { name: "CPA", value: "$72", fill: 90, target: 44, status: "cause" },
+      ],
+      verdict: "The ad is pulling clicks from the wrong people, or promising something the page doesn't continue.",
+      parts: [1],
+      test: "Narrow the call-out so the wrong people scroll on, and make the landing page headline pick up the hook word for word. Sometimes it's the page, not the ad. The audit will say so.",
+      leave: "Don't chase more clicks. A cheaper click from the wrong person makes CPA worse.",
+    },
+    {
+      id: "fading",
+      symptom: "It used to work",
+      readout: [
+        { name: "Hook rate", value: "38% → 24%", fill: 48, from: 76, target: 60, status: "cause" },
+        { name: "Hold rate", value: "11%", fill: 44, target: 40, status: "ok" },
+        { name: "CTR", value: "1.1% → 0.7%", fill: 23, from: 37, target: 33, status: "low" },
+        { name: "CPA", value: "$31 → $44", fill: 55, from: 39, target: 44, status: "low" },
+      ],
+      verdict: "Fatigue. The audience has seen it. Hook rate fell three weeks before CPA moved.",
+      parts: [2, 3],
+      test: "Iterate in order: new hooks on the same body, then the same angle in a new format, then a new angle. The cheapest change that resets attention goes first.",
+      leave: "Don't kill the angle. It proved it can sell. It needs a new way in.",
+    },
+  ],
 };

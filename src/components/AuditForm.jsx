@@ -1,13 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cx } from "./ui";
-import { auditForm, site } from "../content";
+import { auditForm, diagnose, site } from "../content";
 
 const SUBJECT = "Creative audit request";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REQUIRED = ["name", "email", "brand"];
 
-const initialValues = { name: "", email: "", brand: "", spend: "", problem: "" };
+const SYMPTOM_LABEL = "What are you seeing?";
+const symptomOptions = [...diagnose.cases.map((c) => c.symptom), "Something else"];
+
+const initialValues = { name: "", email: "", brand: "", spend: "", symptom: "", problem: "" };
+
+// Set by the "Diagnose the readout" CTA (see Diagnose.jsx).
+function storedSymptom() {
+  try {
+    const value = sessionStorage.getItem("symptom");
+    return symptomOptions.includes(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 const labelClass = "block font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-black/65";
 const inputClass =
@@ -25,8 +38,8 @@ function validate(values) {
 }
 
 function mailtoHref(values) {
-  const { fields } = auditForm;
-  const body = ["name", "email", "brand", "spend", "problem"]
+  const fields = { ...auditForm.fields, symptom: SYMPTOM_LABEL };
+  const body = ["name", "email", "brand", "spend", "symptom", "problem"]
     .map((key) => `${fields[key]}: ${values[key].trim() || "-"}`)
     .join("\n");
   return `mailto:${site.email}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(body)}`;
@@ -65,16 +78,16 @@ function TextField({ name, error, multiline, fieldClassName, ...rest }) {
   );
 }
 
-function SpendPills({ value, onChange }) {
+function Pills({ name, legend, options, value, onChange }) {
   return (
     <fieldset className="sm:col-span-2">
-      <legend className={labelClass}>{auditForm.fields.spend}</legend>
+      <legend className={labelClass}>{legend}</legend>
       <div className="mt-3 flex flex-wrap gap-2">
-        {auditForm.spendOptions.map((option) => (
+        {options.map((option) => (
           <label key={option} className="relative">
             <input
               type="radio"
-              name="spend"
+              name={name}
               value={option}
               checked={value === option}
               onChange={() => onChange(option)}
@@ -108,6 +121,17 @@ export default function AuditForm() {
   const [status, setStatus] = useState("idle");
   const [attempted, setAttempted] = useState(false);
   const formRef = useRef(null);
+
+  // Effects only run in the browser, so sessionStorage is safe here.
+  useEffect(() => {
+    const pull = () => {
+      const symptom = storedSymptom();
+      if (symptom) setValues((prev) => ({ ...prev, symptom }));
+    };
+    pull();
+    window.addEventListener("symptom", pull);
+    return () => window.removeEventListener("symptom", pull);
+  }, []);
 
   const errors = attempted ? validate(values) : {};
   const sending = status === "sending";
@@ -199,7 +223,20 @@ export default function AuditForm() {
           required
           fieldClassName="sm:col-span-2"
         />
-        <SpendPills value={values.spend} onChange={(spend) => setValues((prev) => ({ ...prev, spend }))} />
+        <Pills
+          name="spend"
+          legend={auditForm.fields.spend}
+          options={auditForm.spendOptions}
+          value={values.spend}
+          onChange={(spend) => setValues((prev) => ({ ...prev, spend }))}
+        />
+        <Pills
+          name="symptom"
+          legend={SYMPTOM_LABEL}
+          options={symptomOptions}
+          value={values.symptom}
+          onChange={(symptom) => setValues((prev) => ({ ...prev, symptom }))}
+        />
         <TextField
           name="problem"
           value={values.problem}
